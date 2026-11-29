@@ -1442,10 +1442,13 @@ window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude
 <style>
 .update { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; max-width: calc(100% - 32px); background: #f0e7d3; color: #1a1f3d; border-radius: 14px; padding: 10px 12px 10px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.45); font: 600 .92rem "Bricolage Grotesque", system-ui, sans-serif; }
 .update button { font: 400 1rem "Lilita One", Impact, sans-serif; background: #e4532b; color: #fff; border: none; border-radius: 9px; padding: 8px 14px; cursor: pointer; }
+.getapp { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font: 700 .88rem "Bricolage Grotesque", system-ui, sans-serif; color: #111733; background: #f4a83a; border-radius: 999px; padding: 5px 14px; text-decoration: none; }
+.getapp::before { content: ""; width: 10px; height: 14px; border: 2px solid currentColor; border-radius: 3px; }
+.getapp:hover { filter: brightness(1.08); }
 </style>
 <script>
 // Installable app + update notice: compares this page's version with version.json on the server
-const APP_VERSION = "20261127T1008";
+const APP_VERSION = "20261129T0716";
 (function () {
   if (!location.protocol.startsWith("http")) return;
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -1456,6 +1459,15 @@ const APP_VERSION = "20261127T1008";
       const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
       if (r.ok && (await r.json()).version !== APP_VERSION) bar.hidden = false;
     } catch (e) {}
+  }
+  // Point browser players to the install page; skip inside the installed app and the Windows app
+  const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true || /Electron/.test(navigator.userAgent);
+  if (!installed) {
+    const a = document.createElement("a");
+    a.href = "get/";
+    a.className = "getapp";
+    a.textContent = "Get the app on your phone";
+    document.querySelector("header > div").appendChild(a);
   }
   check();
   setInterval(check, 30 * 60 * 1000);
